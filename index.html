@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE_GUARDIAN_ALLIANCE</title>
+    <style>
+        :root {
+            --neon-green: #0f0;
+            --neon-blue: #00e5ff;
+            --neon-pink: #ff00ff;
+            --neon-red: #ff3e3e;
+            --neon-gold: #ffd700;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.25;
+        }
+
+        #terminal {
+            width: 100%;
+            max-width: 900px;
+            white-space: pre-wrap;
+            z-index: 1;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .gold-glow { 
+            color: var(--neon-gold); 
+            text-shadow: 0 0 20px var(--neon-gold), 0 0 40px var(--neon-gold);
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: 5px;
+            margin: 20px 0;
+        }
+
+        .motivation-text {
+            font-style: italic;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            font-size: 1.4rem;
+            margin: 10px 0;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .rainbow-line {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 200%;
+            animation: moveGradient 3s linear infinite;
+        }
+
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+        .reveal-box {
+            border: 2px solid var(--neon-gold);
+            padding: 60px 20px;
+            text-align: center;
+            display: none;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 100px rgba(255, 215, 0, 0.2);
+            width: 95%;
+            max-width: 800px;
+            border-radius: 20px;
+        }
+
+        #startBtn {
+            background: #000;
+            color: var(--neon-gold);
+            border: 2px solid var(--neon-gold);
+            padding: 25px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 150px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            box-shadow: 0 0 20px var(--neon-gold);
+            transition: all 0.4s;
+        }
+
+        #startBtn:hover {
+            background: var(--neon-gold);
+            color: #000;
+            box-shadow: 0 0 80px var(--neon-gold);
+            transform: translateY(-5px);
+        }
+
+        .glitch { animation: glitch 0.3s infinite; }
+        @keyframes glitch {
+            0% { transform: translate(2px, 0); }
+            50% { transform: translate(-2px, 0); }
+            100% { transform: translate(0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="terminal"></div>
+<div id="rain-container"></div>
+<div id="reveal" class="reveal-box"></div>
+<button id="startBtn">INITIATE ALLIANCE</button>
+
+<script>
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    const terminal = document.getElementById('terminal');
+    const rainContainer = document.getElementById('rain-container');
+    const reveal = document.getElementById('reveal');
+    const startBtn = document.getElementById('startBtn');
+
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    const characters = "PADMANABHA_PANDA_RESPECT_LOYALTY_STRENGTH_777";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffd700";
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = characters.charAt(Math.floor(Math.random() * characters.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 40);
+
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function typePrint(text, color = "", delay = 30) {
+        const div = document.createElement('div');
+        if (color) div.style.color = color;
+        terminal.appendChild(div);
+        for (let char of text) {
+            div.textContent += char;
+            await sleep(delay);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+    }
+
+    async function motivationRain() {
+        const energy = [
+            "LIMITS ARE ILLUSIONS", "BORN TO LEAD", "STRENGTH THROUGH LOYALTY", 
+            "UNSTOPPABLE FORCE", "THE ARCHITECT OF SUCCESS", "TRUE GUARDIAN SPIRIT",
+            "WISDOM OVER POWER", "LEGACY IN THE MAKING", "COMMANDER OF DESTINY"
+        ];
+        
+        for (let i = 0; i < 60; i++) {
+            const text = energy[Math.floor(Math.random() * energy.length)];
+            const div = document.createElement('div');
+            div.className = "motivation-text";
+            div.style.textAlign = i % 2 === 0 ? "left" : "right";
+            div.style.opacity = Math.random();
+            div.innerHTML = `>> ${text} <<`;
+            rainContainer.appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+            await sleep(60);
+        }
+    }
+
+    async function bigReveal() {
+        terminal.style.display = "none";
+        rainContainer.style.display = "none";
+        reveal.style.display = 'block';
+        
+        reveal.innerHTML = `
+            <div class="rainbow-line"></div>
+            <h3 style="color: #fff; letter-spacing: 8px; margin-top: 30px;">IDENTITY REVEALED</h3>
+            <h1 class="gold-glow glitch">PADMANABHA PANDA</h1>
+            <h2 style="color: var(--neon-blue); letter-spacing: 3px;">THE ULTIMATE PROTECTOR & MENTOR</h2>
+            
+            <div style="margin: 40px 0; text-align: left; padding: 0 20px; border-left: 3px solid var(--neon-gold);">
+                <p class="motivation-text" style="font-size: 1.2rem; color: #fff;">
+                    "Blood doesn't make a brother; Loyalty, Respect, and the Will to protect does."
+                </p>
+                <p style="color: var(--neon-gold); font-size: 1.1rem;">
+                    Thank you for being the shield I can always rely on. Your strength is my motivation, 
+                    and your guidance is my source code.
+                </p>
+            </div>
+
+            <div style="font-size: 2.5rem; margin: 30px 0;">🏵️ ✨ 🛡️ ✨ 🏵️</div>
+            
+            <h1 style="color: var(--neon-pink); text-shadow: 0 0 20px var(--neon-pink); font-size: 2.5rem;">
+                HAPPY RAKSHA BANDHAN!
+            </h1>
+            <p style="color: #888;">Protocol Execution Complete. Friendship Locked Forever.</p>
+            <div class="rainbow-line"></div>
+        `;
+    }
+
+    startBtn.addEventListener('click', async () => {
+        startBtn.style.display = 'none';
+        
+        await typePrint(">>> BYPASSING SECURITY FILTERS...", "var(--neon-blue)", 20);
+        await typePrint(">>> SEARCHING FOR A TRUE PROTECTOR...", "var(--neon-blue)", 20);
+        await sleep(600);
+        await typePrint(">>> MATCH FOUND: [PADMANABHA PANDA]", "var(--neon-gold)", 50);
+        
+        await typePrint("\n[CRITICAL] DETECTING MAXIMUM LOYALTY LEVELS...", "var(--neon-red)", 40);
+        await sleep(500);
+        
+        await typePrint("\n>>> LOADING MOTIVATIONAL CORE...", "var(--neon-pink)", 40);
+        await motivationRain();
+        
+        await sleep(800);
+        await bigReveal();
+        
+        // Final Stream
+        const finalNote = document.createElement('div');
+        finalNote.style.marginTop = "40px";
+        document.body.appendChild(finalNote);
+        
+        const msgs = ["RESPECT EARNED.", "LOYALTY PROVEN.", "BOND UNBREAKABLE.", "YOU ARE THE BEST, BRO!"];
+        for(let m of msgs) {
+            const p = document.createElement('p');
+            p.className = "gold-glow";
+            p.style.fontSize = "1.5rem";
+            p.style.textAlign = "center";
+            p.textContent = m;
+            finalNote.appendChild(p);
+            await sleep(1000);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        // Eternal Sparkle Effect
+        setInterval(() => {
+            const spark = document.createElement('div');
+            spark.style.position = 'fixed';
+            spark.style.left = Math.random() * 100 + 'vw';
+            spark.style.top = '-20px';
+            spark.style.color = 'var(--neon-gold)';
+            spark.innerHTML = '✦';
+            spark.style.fontSize = Math.random() * 20 + 10 + 'px';
+            spark.style.transition = 'transform 4s linear, opacity 2s';
+            document.body.appendChild(spark);
+            setTimeout(() => {
+                spark.style.transform = `translateY(${window.innerHeight + 50}px) rotate(360deg)`;
+                spark.style.opacity = '0';
+            }, 100);
+            setTimeout(() => spark.remove(), 4000);
+        }, 100);
+    });
+</script>
+
+</body>
+</html>
